@@ -1,26 +1,24 @@
 /*!
- * IMAGO butterfly: scroll-driven 3D origami animation.
+ * IMAGO butterfly: looping 3D origami animation.
  *
  * Reads the supplied artwork (/IMAGO_butterfly.svg) and rebuilds it as folding 3D facets on a
- * <canvas>: the wings fold and open, the camera turns and pushes in, and a key light sweeps the
- * facets, all driven by scroll position. A built-in copy of the final artwork geometry is used if
- * the SVG cannot be fetched. Decorative only: keep the canvas aria-hidden.
+ * <canvas>: the wings fold and open, the camera drifts and pushes in, and a key light sweeps the
+ * facets, all on a seamless time-driven loop. A built-in copy of the final artwork geometry is used
+ * if the SVG cannot be fetched. Decorative only: keep the canvas aria-hidden.
  *
- * Same markup and data-attributes as before:
- *   <section data-butterfly-track> ... sticky stage ...
- *     <canvas data-butterfly data-artwork="/IMAGO_butterfly.svg" data-offset="92"
- *             data-background="#265ae3" data-deep="#0c329d" data-zoom="3" data-mobile-zoom="3">
+ *   <canvas data-butterfly data-artwork="/IMAGO_butterfly.svg"
+ *           data-background="#265ae3" data-deep="#0c329d" data-zoom="3" data-mobile-zoom="3">
  *
  * Options (data-attribute or ImagoButterfly.mount(canvas, {...})):
- *   artwork, cycles 2.5, fold 78, yaw 30, zoom 3, mobileZoom 3, shadow 0.4,
- *   background #265ae3, deep #0c329d, shadowColor #06195a, offset 92, idle true, track
+ *   artwork, period 12 (seconds), fold 78, yaw 30, zoom 3, mobileZoom 3, shadow 0.4,
+ *   background #265ae3, deep #0c329d, shadowColor #06195a
  */
 (function (root) {
   'use strict';
 
   var DEFAULTS = {
     artwork: '/IMAGO_butterfly.svg',
-    cycles: 2.5,
+    period: 12,                          // seconds per fold-and-open cycle
     fold: 78,
     yaw: 30,
     zoom: 3,
@@ -28,9 +26,7 @@
     shadow: 0.4,
     background: '#265ae3',
     deep: '#0c329d',
-    shadowColor: '#06195a',
-    offset: 92,
-    idle: true
+    shadowColor: '#06195a'
   };
   var RAD = Math.PI / 180;
   var SPAN = 458;                       // model width in units (keeps the tuned camera maths)
@@ -151,21 +147,18 @@
     var ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Unable to create the butterfly canvas context.');
 
-    var track = o.track
-      ? (typeof o.track === 'string' ? document.querySelector(o.track) : o.track)
-      : canvas.closest('[data-butterfly-track]');
     var reduced = root.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     var model = null;               // { facets, hinge, ratio, light, deep }
-    var W = 0, H = 0, progress = 0, progS = 0, override = null;
-    var raf = 0, visible = false, lastY = root.scrollY, vel = 0, t0 = performance.now();
+    var W = 0, H = 0;
+    var raf = 0, visible = false, elapsed = 0, last = 0;
     var SHADOW = hex(o.shadowColor);
 
     function setModel(art) {
       model = buildFacets(art);
       model.light = hex(art.light || o.background);
       model.deepC = hex(art.deep || o.deep);
-      resize(); update(); draw(performance.now()); start();
+      resize(); start();
     }
     function load() {
       var url = o.artwork;
@@ -184,43 +177,30 @@
       W = Math.max(1, b.width); H = Math.max(1, b.height);
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (reduced && model) draw(performance.now());
+      draw();
     }
-    function update() {
-      if (!track) return;
-      var b = track.getBoundingClientRect();
-      var travel = Math.max(1, track.offsetHeight - H);
-      progress = Math.max(0, Math.min(1, (o.offset - b.top) / travel));
-      if (reduced && model) draw(performance.now());
-    }
+    function draw() {
+      if (!model) return;
+      // u runs 0..1 once per loop; every value below is periodic in u, so the restart is invisible.
+      // The reduced-motion still frame is a fixed point (fold 0.75, camera 0.3).
+      var u = reduced ? 0.75 : (elapsed / 1000 / o.period) % 1;
+      var drift = reduced ? 0.3 : 0.15 - 0.15 * Math.cos(2 * Math.PI * u);
 
-    function draw(now) {
-      if (!model || (!visible && !reduced)) return;
-      var t = (now - t0) / 1000;
-      var target = override !== null ? override : (reduced ? 0.3 : progress);
-      progS += (target - progS) * (reduced ? 1 : 0.09);
-      vel += ((root.scrollY - lastY) - vel) * 0.15; lastY = root.scrollY;
-      var energy = Math.min(1, Math.abs(vel) / 40);
-      var idleOn = o.idle && !reduced;
-      var idle = idleOn ? Math.sin(t * 2 * Math.PI / 8) : 0;
+      var fold = o.fold * RAD;
+      var phi = [fold * flap(u), fold * 0.92 * flap(u - 0.09)].map(function (a) { return Math.max(-0.08, a); });
 
-      var fold = o.fold * RAD, sp = progS * o.cycles;
-      var phiU = fold * flap(sp) + idle * 6 * RAD + energy * 4 * RAD * Math.sin(t * 9);
-      var phiL = fold * 0.92 * flap(sp - 0.09) + (idleOn ? Math.sin(t * 2 * Math.PI / 8 - 0.7) * 6 * RAD : 0);
-      var phi = [Math.max(-0.08, phiU), Math.max(-0.08, phiL)];
-
-      var yaw = o.yaw * RAD * Math.sin(progS * Math.PI * 2 * 0.9 + 0.4) + idle * 3 * RAD;
-      var pitch = (22 + 10 * Math.sin(progS * Math.PI * 2 * 0.6)) * RAD + idle * 2 * RAD;
-      var roll = 9 * RAD * Math.sin(progS * Math.PI * 2 * 1.2 + 1.0);
+      var yaw = o.yaw * RAD * Math.sin(drift * Math.PI * 2 * 0.9 + 0.4);
+      var pitch = (22 + 10 * Math.sin(drift * Math.PI * 2 * 0.6)) * RAD;
+      var roll = 9 * RAD * Math.sin(drift * Math.PI * 2 * 1.2 + 1.0);
       var zoom = W < 700 ? o.mobileZoom : o.zoom;
       var spanH = SPAN / model.ratio;
       var fit = Math.min(W / SPAN, H / spanH);                  // artwork fitted, then enlarged by zoom
-      var scale = fit * zoom * (1 + 0.15 * progS);
-      var cx = W * (0.5 + 0.10 * Math.sin(progS * Math.PI * 2 * 0.8 + 0.8));
-      var cy = H * (0.5 + 0.06 * Math.sin(progS * Math.PI * 2 * 1.1)) + (idleOn ? Math.sin(t * 2 * Math.PI / 8 + 1.2) * H * 0.012 : 0);
+      var scale = fit * zoom * (1 + 0.15 * drift);
+      var cx = W * (0.5 + 0.10 * Math.sin(drift * Math.PI * 2 * 0.8 + 0.8));
+      var cy = H * (0.5 + 0.06 * Math.sin(drift * Math.PI * 2 * 1.1));
       var Dm = 650;
 
-      var la = progS * Math.PI * 2 * 0.7;
+      var la = drift * Math.PI * 2 * 0.7;
       var Lr = [L_BASE[0] + 0.5 * Math.sin(la), L_BASE[1] + 0.25 * Math.cos(la), L_BASE[2]];
       var lm = Math.hypot(Lr[0], Lr[1], Lr[2]);
       var Lv = Lr.map(function (v) { return v / lm; });
@@ -308,33 +288,41 @@
         });
         ctx.closePath(); ctx.stroke();
       });
-
-      if (!reduced) raf = root.requestAnimationFrame(draw);
     }
 
-    function start() { if (reduced || !visible || raf) return; raf = root.requestAnimationFrame(draw); }
-    function stop() { if (raf) root.cancelAnimationFrame(raf); raf = 0; }
+    function tick(now) {
+      if (last) elapsed += Math.min(now - last, 100);
+      last = now;
+      draw();
+      raf = root.requestAnimationFrame(tick);
+    }
+    function start() {
+      draw();
+      if (reduced || !visible || document.hidden || raf) return;
+      raf = root.requestAnimationFrame(tick);
+    }
+    function stop() { if (raf) root.cancelAnimationFrame(raf); raf = 0; last = 0; }
+    function onVisibility() { if (document.hidden) stop(); else if (visible) start(); }
 
     var ro = new ResizeObserver(resize); ro.observe(canvas);
     var io = new IntersectionObserver(function (es) {
-      visible = es[0].isIntersecting;
-      if (visible) { update(); if (reduced) draw(performance.now()); else start(); } else stop();
+      visible = es[es.length - 1].isIntersecting;
+      if (visible) start(); else stop();
     });
     io.observe(canvas);
-    root.addEventListener('scroll', update, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
     load();
 
     return {
-      setProgress: function (p) { override = p; progS = p; if (reduced) draw(performance.now()); },
-      destroy: function () { stop(); ro.disconnect(); io.disconnect(); root.removeEventListener('scroll', update); }
+      destroy: function () { stop(); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', onVisibility); }
     };
   }
 
   function autoMount() {
-    var numeric = { cycles: 1, fold: 1, yaw: 1, zoom: 1, mobileZoom: 1, shadow: 1, offset: 1 };
+    var numeric = { period: 1, fold: 1, yaw: 1, zoom: 1, mobileZoom: 1, shadow: 1 };
     document.querySelectorAll('canvas[data-butterfly]').forEach(function (canvas) {
       var opts = {};
-      Object.keys(DEFAULTS).concat(['track']).forEach(function (key) {
+      Object.keys(DEFAULTS).forEach(function (key) {
         var attr = 'data-' + key.replace(/[A-Z]/g, function (l) { return '-' + l.toLowerCase(); });
         var v = canvas.getAttribute(attr);
         if (v === null) return;
