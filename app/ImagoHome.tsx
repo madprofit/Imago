@@ -259,32 +259,8 @@ export default function Home({
     () => {
       const motion = gsap.matchMedia();
       motion.add("(prefers-reduced-motion: no-preference)", () => {
-        const intro = gsap.timeline({ defaults: { ease: "power2.out" } });
-        intro
-          .fromTo(
-            ".nav-inner",
-            { autoAlpha: 0, y: -8 },
-            { autoAlpha: 1, y: 0, duration: 0.55 }
-          )
-          .fromTo(
-            ".hero-title",
-            { autoAlpha: 0, y: 22 },
-            { autoAlpha: 1, y: 0, duration: 0.7 },
-            "-=0.24"
-          )
-          .fromTo(
-            ".hero-lead",
-            { autoAlpha: 0, y: 18 },
-            { autoAlpha: 1, y: 0, duration: 0.6 },
-            "-=0.34"
-          )
-          .fromTo(
-            ".hero-actions .button",
-            { autoAlpha: 0, y: 12 },
-            { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.1 },
-            "-=0.28"
-          );
-
+        // The nav and hero entrance runs in CSS (see "Intro" in globals.css) so it
+        // starts with the first paint instead of flashing before this script loads.
         const reveal = (
           targets: string,
           trigger: string,
