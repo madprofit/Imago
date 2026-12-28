@@ -426,16 +426,16 @@ export default function Home({
               <ContactForm />
               <aside className="contact-details" aria-label="Direct contact details">
                 <div className="contact-detail">
-                  <p className="detail-label">Email</p>
+                  <p className="detail-label">
+                    <a href="mailto:hope@imagomarketing.com">Email</a>
+                  </p>
                   <a href="mailto:hope@imagomarketing.com">hope@imagomarketing.com</a>
                 </div>
                 <div className="contact-detail">
-                  <p className="detail-label">Phone</p>
+                  <p className="detail-label">
+                    <a href="tel:+12108629533">Phone</a>
+                  </p>
                   <a href="tel:+12108629533">210-862-9533</a>
-                </div>
-                <div className="contact-detail">
-                  <p className="detail-label">Location</p>
-                  <p>San Antonio, TX</p>
                 </div>
               </aside>
             </div>

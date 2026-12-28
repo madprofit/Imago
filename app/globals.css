@@ -497,6 +497,23 @@ button:disabled {
   color: var(--brand-blue);
 }
 
+/* "Email" and "Phone" labels are links too: keep the label look, show it on hover. */
+.contact-detail .detail-label a {
+  color: var(--ink);
+  font-size: inherit;
+  line-height: inherit;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  transition:
+    color 200ms ease,
+    text-decoration-color 200ms ease;
+}
+
+.contact-detail .detail-label a:hover {
+  color: var(--brand-blue);
+  text-decoration-color: currentColor;
+}
+
 .site-footer {
   padding: 22px 24px;
   border-top: 1px solid var(--hairline);
