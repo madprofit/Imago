@@ -714,6 +714,50 @@ button:disabled {
   }
 }
 
+/* Intro: nav and hero fade up once, from the very first paint (no JS wait, no flash). */
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--intro-y, 16px));
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-inner,
+  .hero-title,
+  .hero-lead,
+  .hero-actions .button {
+    animation: intro-rise 0.6s cubic-bezier(0.33, 1, 0.68, 1) both;
+  }
+
+  .nav-inner {
+    --intro-y: -8px;
+    animation-duration: 0.55s;
+  }
+
+  .hero-title {
+    --intro-y: 22px;
+    animation-duration: 0.7s;
+    animation-delay: 0.1s;
+  }
+
+  .hero-lead {
+    --intro-y: 18px;
+    animation-delay: 0.25s;
+  }
+
+  .hero-actions .button {
+    --intro-y: 12px;
+    animation-duration: 0.5s;
+    animation-delay: 0.45s;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
