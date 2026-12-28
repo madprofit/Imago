@@ -38,7 +38,7 @@ A responsive one-page website for IMAGO Marketing. Prospective clients use it to
 ## Revision scope and acceptance criteria
 
 - **R1:** Remove the hero eyebrow and close the resulting space above the wordmark.
-- **R2:** Change the sole H1 to live text “IMAGO MARKETING” in Source Serif 4 Bold (approved free stand-in for the licensed logo typeface, Proxima Sera), on one line at every width from 320px up, with no horizontal overflow and without squeezing letter spacing.
+- **R2:** Per client decision (Dec 28), the sole H1 is the official stacked wordmark artwork `public/imago-wordmark-vertical-white.svg` (IMAGO over MARKETING) with alt text “IMAGO MARKETING”, sized to fit the hero text column at every width with no horizontal overflow. This replaces the brief's one-line requirement. Live-text “IMAGO MARKETING” in Source Serif 4 Bold remains as a fallback if the file is missing.
 - **R3:** Set the hero paragraph to: “Clear marketing and public relations direction and support, with guidance through every stage of your organization's growth.”
 - **R4:** Change the navigation and hero primary CTA labels to “Start a conversation”; retain their Contact destination and styles.
 - **R5:** Make the hero a normally scrolling, one-viewport section. Replace scroll-driven butterfly motion with a seamless, slow time-driven fold-and-open loop (roughly 10–14 seconds per cycle), gentle camera/light movement, off-screen and hidden-tab pausing, and a still frame for reduced motion. Preserve the existing artwork, color, crop, zoom, composition, scrim, and text readability.

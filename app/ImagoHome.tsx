@@ -227,11 +227,13 @@ function ContactForm() {
 
 type HomeProps = {
   logoMarkAvailable: boolean;
+  wordmarkAvailable: boolean;
   butterflyScriptAvailable: boolean;
 };
 
 export default function Home({
   logoMarkAvailable,
+  wordmarkAvailable,
   butterflyScriptAvailable
 }: HomeProps) {
   const [heroActive, setHeroActive] = useState(true);
@@ -364,7 +366,18 @@ export default function Home({
             <div className="hero-scrim" />
             <div className="film-grain" />
             <div className="hero-copy">
-              <h1 className="hero-title">IMAGO MARKETING</h1>
+              <h1 className="hero-title">
+                {wordmarkAvailable ? (
+                  <BrandImage
+                    src="/imago-wordmark-vertical-white.svg"
+                    alt="IMAGO MARKETING"
+                    available
+                    priority
+                  />
+                ) : (
+                  "IMAGO MARKETING"
+                )}
+              </h1>
               <p className="hero-lead">
                 Clear marketing and public relations direction and support,
                 with guidance through every stage of your organization&apos;s

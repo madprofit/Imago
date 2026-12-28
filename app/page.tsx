@@ -40,6 +40,9 @@ export default function Page() {
         logoMarkAvailable={existsSync(
           join(publicDirectory, "imago-flat-logol-blue.svg")
         )}
+        wordmarkAvailable={existsSync(
+          join(publicDirectory, "imago-wordmark-vertical-white.svg")
+        )}
         butterflyScriptAvailable={existsSync(
           join(publicDirectory, "butterfly-loop.js")
         )}

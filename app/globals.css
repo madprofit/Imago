@@ -260,6 +260,18 @@ textarea:focus-visible {
   white-space: nowrap;
 }
 
+/* Stacked wordmark artwork (IMAGO over MARKETING), when the file is present. */
+.hero-title:has(img) {
+  position: relative;
+  width: min(100%, 460px);
+  aspect-ratio: 405.74 / 123.98;
+}
+
+.hero-title img {
+  object-fit: contain;
+  object-position: left center;
+}
+
 .hero-lead {
   max-width: 480px;
   margin: 0;
