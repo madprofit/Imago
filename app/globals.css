@@ -497,19 +497,19 @@ button:disabled {
   color: var(--brand-blue);
 }
 
-/* "Email" and "Phone" labels are links too: keep the label look, show it on hover. */
-.contact-detail .detail-label a {
+/* "Email" and "Phone" are the only contact links: underlined so they read as tappable. */
+.contact-detail .detail-link {
   color: var(--ink);
-  font-size: inherit;
-  line-height: inherit;
+  font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: transparent;
+  text-decoration-color: var(--hairline);
+  text-decoration-thickness: 1px;
   transition:
     color 200ms ease,
     text-decoration-color 200ms ease;
 }
 
-.contact-detail .detail-label a:hover {
+.contact-detail .detail-link:hover {
   color: var(--brand-blue);
   text-decoration-color: currentColor;
 }
